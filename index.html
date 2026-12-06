@@ -237,11 +237,11 @@ const x=await dlg('Chỉnh sửa chấm công',`<label>Ngày</label>${dI('',r.d,
 if(!x.v)return;const d=pd(x.f.d);if(!d)return info('Ngày không hợp lệ','Vui lòng nhập ngày theo dạng dd/mm/yyyy.');x.f.d=d;Object.assign(r,x.f);
 if(needLs(r)&&r.ls===undefined)r.ls='ok';putRec(r).catch(fail);renderA1()}
 /* ===== Xuất Excel: STT, Tên, mỗi ngày 2 cột (công / giờ tăng ca) ===== */
-function xls(){const[a,b]=range(),ds=days(a,b),G=grp(visStaff(a,b));
+function xls(){const[a,b]=range(),ds=days(a,b),G=grp(visStaff(a,b)),ST=stats(a,b),n1=x=>+(+x).toFixed(2);
 let h=`<meta charset="utf-8"><h3>Bảng chấm công ${dmy(a)} - ${dmy(b)}</h3>`;
-G.forEach(([u,list])=>{h+=`<h4>Đơn vị: ${esc(u||UN)}</h4><table border="1"><tr><th rowspan="2">STT</th><th rowspan="2">Tên</th>${ds.map(d=>`<th colspan="2">${dmy(d)}</th>`).join('')}</tr><tr>${ds.map(()=>'<th>Ngày công</th><th>Tăng ca (giờ)</th>').join('')}</tr>`;
+G.forEach(([u,list])=>{h+=`<h4>Đơn vị: ${esc(u||UN)}</h4><table border="1"><tr><th rowspan="2">STT</th><th rowspan="2">Tên</th>${ds.map(d=>`<th colspan="2">${dmy(d)}</th>`).join('')}<th rowspan="2">Tổng ngày công thực tế</th><th rowspan="2">Tổng phép</th><th rowspan="2">Không lương</th><th rowspan="2">Tổng hưởng lương (thực tế + phép)</th><th rowspan="2">Tăng ca (giờ)</th></tr><tr>${ds.map(()=>'<th>Ngày công</th><th>Tăng ca (giờ)</th>').join('')}</tr>`;
 list.forEach((s,i)=>{h+=`<tr><td>${i+1}</td><td>${esc(s.name)}</td>`+ds.map(d=>{const L=db.rec.filter(r=>r.sid==s.id&&r.d==d);if(!L.length)return'<td></td><td></td>';
-const k=dayInfo(s.id,d).mark;let ot=0;L.forEach(r=>{const c=calc(r),t=otS(r,c);if(t.s=='ok')ot+=t.h});return`<td>${esc(LB[k])}</td><td>${ot?+ot.toFixed(2):''}</td>`}).join('')+'</tr>'});
+const k=dayInfo(s.id,d).mark;let ot=0;L.forEach(r=>{const c=calc(r),t=otS(r,c);if(t.s=='ok')ot+=t.h});return`<td>${esc(LB[k])}</td><td>${ot?+ot.toFixed(2):''}</td>`}).join('')+(()=>{const v=ST.find(x=>x.s.id==s.id);if(!v)return'<td></td><td></td><td></td><td></td><td></td></tr>';const real=v.pr,leave=v.p+v.px/2,unp=v.k+v.x2/2;return`<td>${n1(real)}</td><td>${n1(leave)}</td><td>${n1(unp)}</td><td>${n1(real+leave)}</td><td>${n1(v.otAp/60)}</td></tr>`})()});
 h+='</table><br>'});
 if(!G.length)h+='<p>Không có dữ liệu</p>';
 const f=x=>dmy(x).replace(/\//g,'-'),l=document.createElement('a');l.href=URL.createObjectURL(new Blob([h],{type:'application/vnd.ms-excel'}));l.download=`cong_${f(a)}_${f(b)}.xls`;l.click()}
